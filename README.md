@@ -1,5 +1,8 @@
 # 外贸伴
 
+[![CI](https://github.com/Michael522020/waimaoban/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/waimaoban/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 本地私有的外贸与跨境助手。业务数据留在你自己的 MySQL 上，只有模型调用会出网。
 
 ## 快速开始
@@ -70,3 +73,31 @@ graph LR
 - Windows：`deploy/windows/install-task.ps1` 注册开机启动。需要自行确认任务计划程序权限。
 - Linux：`deploy/systemd/waimaoban.service`。
 - Docker：`deploy/docker/compose.yaml` 是实验性示例，不要把密钥打进镜像。
+
+## 开发与测试
+
+测试直接打真实 MySQL，不 mock 数据库：`tests/conftest.py` 会为每个测试建一个独立空库、跑完全部迁移、结束时删掉，所以并发跑也不会互相干扰。
+
+```bash
+# 1. 装依赖（含测试工具）
+uv sync --extra dev
+
+# 2. 指向一个可用的 MySQL 8.0（账号需要有 CREATE/DROP DATABASE 权限）
+export WAIMAOBAN_TEST_MYSQL_HOST=127.0.0.1
+export WAIMAOBAN_TEST_MYSQL_PORT=3306
+export WAIMAOBAN_TEST_MYSQL_USER=root
+export WAIMAOBAN_TEST_MYSQL_PASSWORD=你的密码
+
+# 3. 跑测试与静态检查
+uv run pytest -q
+uv run ruff check src tests
+```
+
+GitHub Actions 用同样的方式跑：`.github/workflows/ci.yml` 起一个 `mysql:8.0` service 容器，先跑 ruff，再跑全部 pytest。MySQL 8 默认的 `caching_sha2_password` 认证需要 `cryptography`，已放进 `dev` 依赖。
+
+> 已知技术债：`db` 层函数沿用了 `aiosqlite.Connection` 的类型标注（运行时已换成 MySQL 兼容层），`mypy --strict` 目前会报类型不匹配，所以 CI 暂不包含 mypy。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
+

@@ -4,10 +4,17 @@ build-backend = "hatchling.build"
 
 [project]
 name = "waimaoban"
-version = "0.1.0"
+version = "0.3.0"
 description = "外贸伴：本地私有化外贸 AI 工作台"
+readme = "README.md"
 requires-python = ">=3.12"
+license = { text = "MIT" }
 dependencies = [
+    # 运行时数据库驱动：MySQL 8.0
+    "aiomysql>=0.3.2",
+    "pymysql>=1.1.0",
+    # 仅用于 db 层类型标注（aiosqlite.Connection / aiosqlite.Row），
+    # 实际连接由 db/mysql_compat.py 提供 aiosqlite 风格接口。
     "aiosqlite>=0.20.0",
     "apscheduler>=3.11.0",
     "bcrypt>=4.2.0",
@@ -26,6 +33,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    # MySQL 8 默认认证插件 caching_sha2_password 需要 cryptography，否则 pymysql 连不上
+    "cryptography>=44.0.0",
     "mypy>=1.14.0",
     "pytest>=8.3.4",
     "pytest-asyncio>=0.25.0",
@@ -48,6 +57,9 @@ packages = ["src/waimaoban"]
 "src/waimaoban/db/migrations/007_channels_meta.sql" = "waimaoban/db/migrations/007_channels_meta.sql"
 "src/waimaoban/db/migrations/008_kuajing.sql" = "waimaoban/db/migrations/008_kuajing.sql"
 "src/waimaoban/db/migrations/009_inquiries.sql" = "waimaoban/db/migrations/009_inquiries.sql"
+"src/waimaoban/db/migrations/010_profiles.sql" = "waimaoban/db/migrations/010_profiles.sql"
+"src/waimaoban/db/migrations/011_trade_flow.sql" = "waimaoban/db/migrations/011_trade_flow.sql"
+"src/waimaoban/db/migrations/012_kuajing_flow.sql" = "waimaoban/db/migrations/012_kuajing_flow.sql"
 "src/waimaoban/agent/personas/general.md" = "waimaoban/agent/personas/general.md"
 "src/waimaoban/agent/personas/weekly.md" = "waimaoban/agent/personas/weekly.md"
 "src/waimaoban/agent/personas/ops.md" = "waimaoban/agent/personas/ops.md"

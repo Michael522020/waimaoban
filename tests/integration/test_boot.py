@@ -177,7 +177,7 @@ def test_init_then_health(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
                 process.kill()
                 process.wait(timeout=5)
         log_file.close()
-    assert body == {"status": "ok", "version": "0.1.0"}
+    assert body == {"status": "ok", "version": "0.3.0"}
 
 
 def _wait_health(port: int, process: subprocess.Popen[bytes], log_path: Path) -> dict[str, object]:

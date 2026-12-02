@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from typing import Any, Iterable, Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from aiomysql import Connection as AiMysqlConnection
 from aiomysql import Cursor as AiMysqlCursor
@@ -64,7 +65,7 @@ class Row:
         return iter(self._values)
 
     def __repr__(self) -> str:
-        return f"Row({dict(zip(self._columns, self._values))})"
+        return f"Row({dict(zip(self._columns, self._values, strict=False))})"
 
 
 def _translate_sql(sql: str, *, escape_percent: bool) -> str:
