@@ -1,0 +1,12 @@
+# 实验性。先在挂载目录里执行过 waimaoban init。
+services:
+  waimaoban:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - waimaoban-data:/data
+volumes:
+  waimaoban-data:

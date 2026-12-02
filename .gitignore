@@ -1,0 +1,47 @@
+# 密钥与本地数据（禁止进仓库）
+.env
+.env.*
+!.env.example
+.waimaoban/
+secrets/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+# AI 工作日志与本地会话记录（可能含本机凭证/路径）
+.workbuddy/
+
+# 商业敏感文档（不入公开仓库，仅保留本地）
+docs/business/商业计划书.md
+docs/business/定价计划书.md
+docs/business/市场调研报告.md
+docs/business/竞品分析.md
+docs/business/路演报告.md
+docs/business-kuajing/商业计划书.md
+docs/business-kuajing/定价计划书.md
+docs/business-kuajing/市场调研报告.md
+docs/business-kuajing/竞品分析.md
+docs/business-kuajing/路演报告.md
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 前端
+node_modules/
+
+# 编辑器
+.idea/
+.vscode/

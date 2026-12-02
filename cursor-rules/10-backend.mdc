@@ -1,0 +1,17 @@
+---
+description: 后端 Python 约束（src/waimaoban 下生效）：异步、分层依赖、迁移、测试
+globs: src/waimaoban/**/*.py, tests/**/*.py
+alwaysApply: false
+---
+
+# 后端约束（src/waimaoban、tests）
+
+1. Python 3.12+，全量类型注解；`ruff check . && mypy src` 必须零告警。
+2. 分层依赖方向严格遵循 @docs/CONTRACT.md §1，禁止反向 import；跨模块只走 `__init__.py` 公开接口。
+3. 事件循环内禁止同步阻塞（requests/time.sleep/同步大文件 IO）；阻塞工作用 `asyncio.to_thread`；wechaty 桥走独立子进程。
+4. SQLite 全参数化；schema 变更必须写迁移脚本，禁止直接改表。
+5. IO 资源（DB 连接、通道连接）由 server.py 创建并注入，模块内不得自行建连接。
+6. SSE 事件名固定：token / tool_call / approval / refs / done / error（@docs/API.md），禁止改名或删除。
+7. LLM 层测试一律用 FakeProvider/FakeEmbedder，禁止真实调用云 API。
+8. 每个模块有 tests/unit/ 对应测试；核心路径（对话闭环、审批、隔离、重启恢复）有集成测试。
+9. 提交信息格式：`[P{N}][模块] 动作描述`。

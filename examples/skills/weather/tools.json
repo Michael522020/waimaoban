@@ -1,0 +1,17 @@
+[
+  {
+    "name": "weather_today",
+    "description": "返回某城市的示例天气说明，执行前需要确认",
+    "dangerous": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "城市"
+        }
+      },
+      "required": ["city"]
+    }
+  }
+]

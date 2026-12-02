@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "waimaoban"
+version = "0.1.0"
+description = "外贸伴：本地私有化外贸 AI 工作台"
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.20.0",
+    "apscheduler>=3.11.0",
+    "bcrypt>=4.2.0",
+    "click>=8.1.8",
+    "fastapi>=0.115.6",
+    "pyjwt>=2.10.0",
+    "httpx>=0.28.0",
+    "pydantic>=2.10.4",
+    "pydantic-settings>=2.7.0",
+    "uvicorn[standard]>=0.34.0",
+    "pypdf>=7.1.1",
+    "python-docx>=1.2.0",
+    "python-multipart>=0.0.34",
+    "mcp>=2.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.14.0",
+    "pytest>=8.3.4",
+    "pytest-asyncio>=0.25.0",
+    "ruff>=0.8.4",
+]
+
+[project.scripts]
+waimaoban = "waimaoban.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/waimaoban"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/waimaoban/db/migrations/001_init.sql" = "waimaoban/db/migrations/001_init.sql"
+"src/waimaoban/db/migrations/002_owner_scope.sql" = "waimaoban/db/migrations/002_owner_scope.sql"
+"src/waimaoban/db/migrations/003_approval_detail.sql" = "waimaoban/db/migrations/003_approval_detail.sql"
+"src/waimaoban/db/migrations/004_knowledge_base.sql" = "waimaoban/db/migrations/004_knowledge_base.sql"
+"src/waimaoban/db/migrations/005_mcp.sql" = "waimaoban/db/migrations/005_mcp.sql"
+"src/waimaoban/db/migrations/006_cron_notify.sql" = "waimaoban/db/migrations/006_cron_notify.sql"
+"src/waimaoban/db/migrations/007_channels_meta.sql" = "waimaoban/db/migrations/007_channels_meta.sql"
+"src/waimaoban/db/migrations/008_kuajing.sql" = "waimaoban/db/migrations/008_kuajing.sql"
+"src/waimaoban/db/migrations/009_inquiries.sql" = "waimaoban/db/migrations/009_inquiries.sql"
+"src/waimaoban/agent/personas/general.md" = "waimaoban/agent/personas/general.md"
+"src/waimaoban/agent/personas/weekly.md" = "waimaoban/agent/personas/weekly.md"
+"src/waimaoban/agent/personas/ops.md" = "waimaoban/agent/personas/ops.md"
+"src/waimaoban/agent/personas/parenting.md" = "waimaoban/agent/personas/parenting.md"
+"src/waimaoban/agent/personas/reading.md" = "waimaoban/agent/personas/reading.md"
+"src/waimaoban/agent/personas/programmer.md" = "waimaoban/agent/personas/programmer.md"
+"src/waimaoban/agent/personas/doc_checker.md" = "waimaoban/agent/personas/doc_checker.md"
+"src/waimaoban/agent/personas/merchandiser.md" = "waimaoban/agent/personas/merchandiser.md"
+"src/waimaoban/agent/personas/mail_secretary.md" = "waimaoban/agent/personas/mail_secretary.md"
+"src/waimaoban/agent/personas/market_analyst.md" = "waimaoban/agent/personas/market_analyst.md"
+"src/waimaoban/agent/personas/trade_general.md" = "waimaoban/agent/personas/trade_general.md"
+"src/waimaoban/agent/personas/short_video.md" = "waimaoban/agent/personas/short_video.md"
+"src/waimaoban/agent/personas/content_director.md" = "waimaoban/agent/personas/content_director.md"
+"src/waimaoban/agent/personas/site_owner.md" = "waimaoban/agent/personas/site_owner.md"
+"src/waimaoban/agent/personas/trend_analyst.md" = "waimaoban/agent/personas/trend_analyst.md"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["waimaoban"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["waimaoban"]
+
+[[tool.mypy.overrides]]
+module = "apscheduler.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

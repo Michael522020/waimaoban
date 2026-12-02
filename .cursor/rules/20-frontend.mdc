@@ -1,0 +1,15 @@
+---
+description: 前端 dashboard 约束：中文文案、AntD、SSE 消费规范
+globs: dashboard/**/*.{ts,tsx,css,html}
+alwaysApply: false
+---
+
+# 前端约束（dashboard/）
+
+1. React 18 + TypeScript + Vite + Ant Design 5；组件文件顶部中文注释说明用途。
+2. 所有用户可见字符串简体中文（含空状态、加载态、错误、确认弹窗、aria-label）——本条为硬验收。
+3. SSE 消费严格按 @docs/API.md 事件协议：token 增量渲染、refs 渲染引用角标、approval 弹审批卡片、error 中文提示；禁止轮询替代 SSE。
+4. token 存 localStorage；任何请求 401 时清除凭证并跳登录页。
+5. 密钥输入框用 password 类型且回显脱敏，前端不缓存明文。
+6. 破坏性操作（删除专家/用户/知识库文档）必须二次确认弹窗，文案写明后果。
+7. 未实现的后端端点对应页面显示"建设中"，禁止用假数据填充。

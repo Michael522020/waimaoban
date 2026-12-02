@@ -1,0 +1,36 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - generic [aria-hidden] [ref=e6]: 伴
+    - heading "外贸伴" [level=2] [ref=e7]
+    - generic [ref=e8]: 本地工作台。聊天、专家和资料都留在这台电脑上，先选一侧再开始。
+  - generic [ref=e9]:
+    - generic [ref=e10]: 进入工作台
+    - generic [ref=e13]:
+      - generic [ref=e14]: 先选工作台，再登录
+      - generic [ref=e15]:
+        - generic [ref=e17]:
+          - generic "工作台" [ref=e19]: "* 工作台"
+          - generic "工作台" [ref=e23]:
+            - generic [ref=e24] [cursor=pointer]:
+              - generic [ref=e25]:
+                - radio "外贸工作台"
+              - generic [ref=e26]:
+                - generic [aria-hidden] [ref=e27]: 外贸工作台
+                - generic [aria-hidden] [ref=e28]: 开发信、询盘、单证与跟单
+            - generic [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]:
+                - radio "跨境电商工作台"
+              - generic [ref=e31]:
+                - generic [aria-hidden] [ref=e32]: 跨境电商工作台
+                - generic [aria-hidden] [ref=e33]: 选品、Listing、客服与库存
+        - generic [ref=e35]:
+          - generic "用户名" [ref=e37]: "* 用户名"
+          - textbox "用户名" [ref=e41]:
+            - /placeholder: 请输入用户名
+        - generic [ref=e43]:
+          - generic "密码" [ref=e45]: "* 密码"
+          - generic [ref=e49]:
+            - textbox "密码" [ref=e50]:
+              - /placeholder: 请输入密码
+            - img "eye-invisible" [ref=e52] [cursor=pointer]
+        - button "登录" [ref=e56] [cursor=pointer]

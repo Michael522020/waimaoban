@@ -1,0 +1,44 @@
+[
+  {
+    "id": "amount_math",
+    "clause": "发票金额应等于单价乘以数量",
+    "severity": "reject",
+    "suggestion": "请核对单价、数量和总金额后再出单"
+  },
+  {
+    "id": "amount_match",
+    "clause": "信用证、发票和提单的金额应一致",
+    "severity": "reject",
+    "suggestion": "请按信用证金额改发票或提单"
+  },
+  {
+    "id": "weight_logic",
+    "clause": "净重不得大于毛重",
+    "severity": "reject",
+    "suggestion": "请核对毛重和净重"
+  },
+  {
+    "id": "weight_match",
+    "clause": "各单证记载的毛重和净重应一致",
+    "severity": "warn",
+    "suggestion": "请核对装箱单、提单和发票上的重量"
+  },
+  {
+    "id": "date_bl_invoice",
+    "clause": "提单日不得早于发票日",
+    "severity": "reject",
+    "suggestion": "请核对提单日期是否倒签"
+  },
+  {
+    "id": "date_shipment",
+    "clause": "提单日不得晚于信用证装运期",
+    "severity": "reject",
+    "suggestion": "请核对装运期和提单日"
+  },
+  {
+    "id": "tolerance",
+    "clause": "金额偏离超过溢短装允许幅度",
+    "severity": "warn",
+    "suggestion": "请按溢短装条款复核金额"
+  }
+]

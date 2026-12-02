@@ -1,0 +1,20 @@
+{
+  "id": "kuajing",
+  "name": "跨境电商工作台",
+  "description": "开店合规、选品测款、Listing、客服评价、库存与复盘",
+  "icon": "rocket",
+  "color": "#f0883e",
+  "capabilities": [
+    { "key": "compliance", "label": "开店合规" },
+    { "key": "selection", "label": "选品测款" },
+    { "key": "listing", "label": "商品运营" },
+    { "key": "content", "label": "内容创作" },
+    { "key": "radar", "label": "爆款雷达" },
+    { "key": "customer_service", "label": "客服评价" },
+    { "key": "inventory", "label": "库存补货" },
+    { "key": "finance", "label": "财务复盘" }
+  ],
+  "default_personas": ["广告参谋", "选品验证师", "Listing 优化师"],
+  "default_skill_packages": ["kuajing-basics"],
+  "knowledge_templates": ["平台运营规范", "Listing 合规清单", "成本核算模板"]
+}

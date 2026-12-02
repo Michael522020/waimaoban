@@ -1,0 +1,20 @@
+{
+  "id": "trade",
+  "name": "外贸工作台",
+  "description": "开发信、询盘、单证、报价、跟单全流程，数据留在本机",
+  "icon": "ship",
+  "color": "#1f6feb",
+  "capabilities": [
+    { "key": "devmail", "label": "开发信" },
+    { "key": "inquiry", "label": "询盘处理" },
+    { "key": "doc_check", "label": "单证审核" },
+    { "key": "quotation", "label": "报价助手" },
+    { "key": "fulfillment", "label": "跟单履约" },
+    { "key": "complaint", "label": "客诉处理" },
+    { "key": "fx_monitor", "label": "汇率监控" },
+    { "key": "trade_kb", "label": "贸易知识库" }
+  ],
+  "default_personas": ["单证审核员", "询盘处理员", "跟单员", "商务邮件秘书"],
+  "default_skill_packages": ["trade-basics"],
+  "knowledge_templates": ["贸易术语速查", "单证审核要点", "常见付款方式风险"]
+}

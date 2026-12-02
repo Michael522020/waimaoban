@@ -1,0 +1,13 @@
+[Unit]
+Description=外贸伴本地服务
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/waimaoban
+ExecStart=/opt/waimaoban/.venv/bin/waimaoban run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
