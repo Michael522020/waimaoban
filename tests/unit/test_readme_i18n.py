@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -59,3 +60,14 @@ def test_mermaid_diagrams_have_no_ampersand(checker: ModuleType) -> None:
         diagrams = checker.MERMAID_RE.findall(text)
         assert len(diagrams) == 1, f"{filename} 应有 1 张 mermaid 图"
         assert "&" not in diagrams[0], f"{filename} 的 mermaid 图含 '&'"
+
+
+def test_no_unregistered_language_file(checker: ModuleType) -> None:
+    """新增语种必须登记进 LANGUAGES，否则切换条分叉查不出来。"""
+    registered = {filename for filename, _ in checker.LANGUAGES}
+    on_disk = {
+        path.name
+        for path in _ROOT.glob("README*.md")
+        if path.name != "README.md" and re.fullmatch(r"README(?:\.[A-Za-z-]+)?\.md", path.name)
+    }
+    assert not (on_disk - registered), f"未登记的语言文件：{sorted(on_disk - registered)}"

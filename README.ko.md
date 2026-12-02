@@ -98,6 +98,16 @@ uv run mypy            # strict, 지적 0건
 
 GitHub Actions도 같은 방식으로 돌립니다. `.github/workflows/ci.yml`이 `mysql:8.0` service 컨테이너를 띄우고, `lint` 작업이 ruff와 mypy를, `test` 작업이 pytest 전체를 실행합니다. MySQL 8의 기본 인증인 `caching_sha2_password`에는 `cryptography`가 필요하므로 `dev` 의존성에 넣어 두었습니다.
 
+### 여러 언어 문서
+
+이 README는 10개 언어로 제공되며, 각 파일 상단의 전환 막대에서 서로 이동할 수 있습니다. 어긋남을 막기 위해 검사기를 두었습니다:
+
+```bash
+uv run python scripts/check_readme_i18n.py
+```
+
+검사 항목은 전환 막대가 모든 언어로 연결되는지(그리고 굵게 표시된 항목이 현재 언어 하나뿐인지), 장 구조가 일치하는지, 코드 블록의 실행 가능한 내용이 언어 간에 완전히 동일한지, mermaid 다이어그램의 노드 순서가 일치하는지, 배지 URL이 통일되어 있는지, 그리고 아랍어판만 `<div dir="rtl">`로 감싸져 있는지입니다. 주석은 번역해도 되지만 명령과 변수 이름은 한 글자라도 달라지면 안 됩니다. 같은 검사는 `pytest`에도 포함되어 있습니다(`tests/unit/test_readme_i18n.py`). 어긋남이 생기면 빌드가 막힙니다.
+
 ### 타입 규약
 
 리포지터리 계층의 시그니처는 드라이버 타입이 아니라 `db/types.py`의 `Connection` / `Row` 프로토콜로 작성합니다:

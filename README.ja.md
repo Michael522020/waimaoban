@@ -98,6 +98,16 @@ uv run mypy            # strict、指摘ゼロ
 
 GitHub Actions も同じ手順です。`.github/workflows/ci.yml` が `mysql:8.0` の service コンテナを起動し、`lint` ジョブが ruff と mypy、`test` ジョブが pytest 全件を実行します。MySQL 8 の既定認証 `caching_sha2_password` には `cryptography` が必要なため、`dev` の依存に含めています。
 
+### 多言語ドキュメント
+
+この README は 10 言語版があり、各ファイルの先頭の切り替えバーから相互にジャンプできます。ずれ防止のためチェッカーを用意しています：
+
+```bash
+uv run python scripts/check_readme_i18n.py
+```
+
+チェックする内容は、切り替えバーが全言語へリンクしているか（并且太字が現在の言語 1 つだけか）、章構成が一致しているか、コードブロックの実行可能な部分が言語間で完全に一致しているか、mermaid 図のノード順序が一致しているか、バッジの URL が揃っているか、そしてアラビア語版のみ `<div dir="rtl">` で包まれているかです。コメントは翻訳して構いませんが、コマンドと変数名は一字一句同じでなければなりません。同じ検査は `pytest` にも組み込まれています（`tests/unit/test_readme_i18n.py`）ので、ずれがあればビルドが止まります。
+
 ### 型の契約
 
 リポジトリ層のシグネチャは、ドライバの型ではなく `db/types.py` の `Connection` / `Row` プロトコルで書きます：

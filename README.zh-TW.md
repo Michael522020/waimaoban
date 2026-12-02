@@ -98,6 +98,16 @@ uv run mypy            # strict，0 issue
 
 GitHub Actions 用同樣的方式執行：`.github/workflows/ci.yml` 起一個 `mysql:8.0` service 容器，`lint` 任務跑 ruff + mypy，`test` 任務跑全部 pytest。MySQL 8 預設的 `caching_sha2_password` 認證需要 `cryptography`，已放進 `dev` 相依套件。
 
+### 多語言文件
+
+本 README 有十個語言版本，靠各檔案頂部的切換條互相跳轉。有個校驗腳本防止它們走樣：
+
+```bash
+uv run python scripts/check_readme_i18n.py
+```
+
+它檢查：切換條是否鏈到其餘全部語言、粗體是否恰好標出目前語言 章節結構是否一致、每個程式碼區塊的可執行內容是否逐字相同、mermaid 圖的節點序列是否一致、徽章網址是否統一，以及只有阿拉伯語版本被 `<div dir="rtl">` 包裝。註解可以本地化，指令和變數名不行。同一套檢查也掛在 `pytest` 下（`tests/unit/test_readme_i18n.py`），一旦走樣就會擋住建置。
+
 ### 型別約定
 
 業務儲存層的函式簽章統一寫 `db/types.py` 裡的 `Connection` / `Row` 協議，不直接引用任何驅動型別：

@@ -100,6 +100,22 @@ def check() -> list[str]:
     filenames = [name for name, _ in LANGUAGES]
     labels = dict(LANGUAGES)
 
+    # --- 0b. 根目录里有没有未登记的 README 语言文件 ---
+    # 新增语种时如果只建了文件、忘了在 LANGUAGES 里登记（或忘了更新切换条），
+    # 上面的互链检查看不见它。这里扫一遍根目录，把漏登记的揪出来。
+    on_disk = {
+        path.name
+        for path in ROOT.glob("README*.md")
+        if path.name != "README.md"
+        and re.fullmatch(r"README(?:\.[A-Za-z-]+)?\.md", path.name)
+    }
+    registered = set(filenames)
+    for unregistered in sorted(on_disk - registered):
+        problems.append(
+            f"{unregistered}: 根目录存在未登记的语言文件，"
+            "请把它加进 LANGUAGES 清单并更新各语言切换条"
+        )
+
     # --- 1. 切换条 ---
     for filename in filenames:
         text = contents[filename]

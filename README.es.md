@@ -98,6 +98,16 @@ uv run mypy            # strict, sin incidencias
 
 GitHub Actions hace lo mismo: `.github/workflows/ci.yml` levanta un contenedor de servicio `mysql:8.0`; el trabajo `lint` ejecuta ruff y mypy, y el trabajo `test` toda la suite de pytest. MySQL 8 se autentica por defecto con `caching_sha2_password`, que requiere `cryptography`: ya está en los extras `dev`.
 
+### Documentación multilingüe
+
+Este README existe en diez idiomas, enlazados entre sí desde el selector de la parte superior de cada archivo. Un verificador evita que se desincronicen:
+
+```bash
+uv run python scripts/check_readme_i18n.py
+```
+
+Comprueba que el selector apunte a todos los demás idiomas (y que haya exactamente una entrada en negrita: el idioma actual), que la estructura de secciones coincida, que el contenido ejecutable de cada bloque de código sea idéntico carácter a carácter entre idiomas, que los diagramas mermaid compartan la misma secuencia de nodos, que las insignias apunten a las mismas URL y que solo la versión árabe esté envuelta en `<div dir="rtl">`. Los comentarios pueden traducirse; los comandos y los nombres de variables no. Las mismas comprobaciones se ejecutan también bajo `pytest` (`tests/unit/test_readme_i18n.py`), así que cualquier divergencia detiene la compilación.
+
 ### Contrato de tipos
 
 Las firmas del repositorio de datos se escriben contra los protocolos `Connection` / `Row` de `db/types.py`, nunca contra un tipo de controlador:
