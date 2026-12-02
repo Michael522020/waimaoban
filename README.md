@@ -1,104 +1,106 @@
-# 外贸伴
+# Waimaoban (外贸伴)
+
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 [![CI](https://github.com/Michael522020/waimaoban/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/waimaoban/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-本地私有的外贸与跨境助手。业务数据留在你自己的 MySQL 上，只有模型调用会出网。
+A local-first assistant for foreign trade and cross-border e-commerce. Your business data stays in your own MySQL instance — only model calls ever leave the machine.
 
-## 快速开始
+## Quick start
 
-1. 安装 Python 3.12 和 **MySQL 8.0**（需先建一个空库，例如 `waimaoban`）。
-2. 在项目目录执行 `uv sync`。
-3. 配置数据库连接（环境变量，或写进 `~/.waimaoban/config.json`）：
+1. Install Python 3.12 and **MySQL 8.0**, and create an empty database (e.g. `waimaoban`).
+2. Run `uv sync` in the project directory.
+3. Point the app at your database — via environment variables, or in `~/.waimaoban/config.json`:
 
    ```bash
    export WAIMAOBAN_MYSQL_HOST=127.0.0.1
    export WAIMAOBAN_MYSQL_PORT=3306
    export WAIMAOBAN_MYSQL_USER=root
-   export WAIMAOBAN_MYSQL_PASSWORD=你的密码
+   export WAIMAOBAN_MYSQL_PASSWORD=your-password
    export WAIMAOBAN_MYSQL_DATABASE=waimaoban
    ```
 
-4. 初始化管理员：`uv run waimaoban init`。
-5. 启动：`uv run waimaoban run`，浏览器打开 `http://127.0.0.1:8088`。
-6. 在「模型」页登记一个 OpenAI 兼容服务或本机 Ollama，再创建专家并开始聊天。
+4. Create the admin account: `uv run waimaoban init`.
+5. Start it: `uv run waimaoban run`, then open `http://127.0.0.1:8088`.
+6. On the **Models** page, register an OpenAI-compatible endpoint or a local Ollama; then create an expert and start chatting.
 
-密钥放在数据目录的 `secrets/` 或项目根的 `.env`，不要写进仓库。数据库密码同理，不要硬编码。
+API keys go in `secrets/` under the data directory, or in a `.env` at the project root. Never commit them. Same for the database password — don't hardcode it.
 
-## 架构
+## Architecture
 
 ```mermaid
 graph LR
-    server[服务装配] --> api[网页接口]
-    server --> agent[专家运行时]
-    server --> channels[通道接口]
-    server --> cron[定时任务]
-    agent --> llm[模型]
-    agent --> tools[工具与审批]
-    agent --> kb[知识库]
+    server[Server wiring] --> api[HTTP API]
+    server --> agent[Agent runtime]
+    server --> channels[Channel adapters]
+    server --> cron[Scheduler]
+    agent --> llm[Models]
+    agent --> tools[Tools & approvals]
+    agent --> kb[Knowledge base]
     cron --> agent
     channels --> agent
 ```
 
-网页、定时任务都进同一个专家运行时。Telegram 和微信目前只保留通道接口，不建立真实连接；到点结果写在「定时任务」页的通知里。
+The web UI and the scheduler both run through the same agent runtime. Telegram and WeChat are adapter stubs only — no real connection is established. When a scheduled job fires, its result shows up in the notifications list on the **Scheduler** page.
 
-## 常用命令
+## Commands
 
-- `waimaoban init`：创建数据目录、数据库和管理员。
-- `waimaoban run`：启动网页、调度和通道接口。
-- `waimaoban backup`：把数据目录打成带时间戳的压缩包，不包含虚拟环境。
-- `waimaoban restore 备份.zip`：恢复数据。备份版本无法识别时会拒绝恢复。
+- `waimaoban init` — create the data directory, the database and the admin account.
+- `waimaoban run` — start the web UI, the scheduler and the channel adapters.
+- `waimaoban backup` — pack the data directory into a timestamped archive (virtualenv excluded).
+- `waimaoban restore backup.zip` — restore from an archive. Archives from an unrecognized, newer version are rejected.
 
-默认数据目录是 `~/.waimaoban`。可以用环境变量 `WAIMAOBAN_DATA_DIR` 指到别的位置。
+The data directory defaults to `~/.waimaoban`. Set `WAIMAOBAN_DATA_DIR` to move it elsewhere.
 
-## 外贸与跨境
+## Foreign trade & cross-border
 
-- 专家里可以选择外贸和跨境人设。
-- 「单证审核」按信用证、发票和提单做勾稽。结果只供参考，正式单据要人工复核。不对接报关系统。
-- 「跨境」可以导入关键词数据生成周报。缺的维度会标明「该维度数据缺失」，不会编造数字。要求复制商标或标识会被拒绝。
-- 视频生成没有密钥时，页面和接口会提示把密钥放到 `secrets/media/video.credential`。
+- Expert personas ship with foreign-trade and cross-border presets.
+- **Document check** reconciles a letter of credit, a commercial invoice and a bill of lading. Results are advisory only — official documents still need human review. There is no customs-system integration.
+- **Cross-border** imports keyword data to build a weekly report. Any missing dimension is labelled "data unavailable for this dimension" rather than filled with invented numbers. Requests to copy a trademark or a brand logo are refused.
+- **Video generation** has no key by default; both the page and the API tell you to place one at `secrets/media/video.credential`.
 
-## 常见问题
+## FAQ
 
-**登录失败。** 先确认已经执行过 `waimaoban init`，密码至少 8 位且同时包含字母和数字。
+**Login fails.** Make sure `waimaoban init` has been run. Passwords must be at least 8 characters and contain both letters and digits.
 
-**专家不回复。** 到「模型」页检查地址和密钥，并确认专家已绑定模型。
+**An expert never replies.** Check the endpoint and key on the **Models** page, and confirm the expert has a model bound to it.
 
-**定时任务没有发到微信。** 当前没有接入微信和 Telegram。请在「定时任务」页查看任务通知。
+**Scheduled jobs don't reach WeChat.** WeChat and Telegram are not actually connected yet. Look for job results in the notifications list on the **Scheduler** page.
 
-**备份恢复后表结构落后。** `restore` 会继续执行尚未应用的迁移。来自更高未知版本的压缩包会被拒绝。
+**Table schema is behind after a restore.** `restore` replays any migrations that haven't been applied. Archives from an unknown, higher version are refused.
 
-## 部署
+## Deployment
 
-- Windows：`deploy/windows/install-task.ps1` 注册开机启动。需要自行确认任务计划程序权限。
-- Linux：`deploy/systemd/waimaoban.service`。
-- Docker：`deploy/docker/compose.yaml` 是实验性示例，不要把密钥打进镜像。
+- Windows: `deploy/windows/install-task.ps1` registers a logon autostart. You'll need to confirm Task Scheduler permissions yourself.
+- Linux: `deploy/systemd/waimaoban.service`.
+- Docker: `deploy/docker/compose.yaml` is an experimental sample — never bake secrets into the image.
 
-## 开发与测试
+## Development & testing
 
-测试直接打真实 MySQL，不 mock 数据库：`tests/conftest.py` 会为每个测试建一个独立空库、跑完全部迁移、结束时删掉，所以并发跑也不会互相干扰。
+Tests hit a real MySQL server; the database is never mocked. `tests/conftest.py` creates a fresh empty database per test, runs every migration, and drops it afterwards — so parallel runs don't interfere with each other.
 
 ```bash
-# 1. 装依赖（含测试工具）
+# 1. Install dependencies, including test tooling
 uv sync --extra dev
 
-# 2. 指向一个可用的 MySQL 8.0（账号需要有 CREATE/DROP DATABASE 权限）
+# 2. Point at a usable MySQL 8.0 (the account needs CREATE/DROP DATABASE)
 export WAIMAOBAN_TEST_MYSQL_HOST=127.0.0.1
 export WAIMAOBAN_TEST_MYSQL_PORT=3306
 export WAIMAOBAN_TEST_MYSQL_USER=root
-export WAIMAOBAN_TEST_MYSQL_PASSWORD=你的密码
+export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
-# 3. 跑测试与静态检查
+# 3. Run tests and static checks
 uv run pytest -q
 uv run ruff check src tests
-uv run mypy            # strict，0 issue
+uv run mypy            # strict, zero issues
 ```
 
-GitHub Actions 用同样的方式跑：`.github/workflows/ci.yml` 起一个 `mysql:8.0` service 容器，`lint` 任务跑 ruff + mypy，`test` 任务跑全部 pytest。MySQL 8 默认的 `caching_sha2_password` 认证需要 `cryptography`，已放进 `dev` 依赖。
+GitHub Actions does the same thing: `.github/workflows/ci.yml` starts a `mysql:8.0` service container, then a `lint` job runs ruff + mypy and a `test` job runs the full pytest suite. MySQL 8 authenticates with `caching_sha2_password` by default, which requires `cryptography` — it's already in the `dev` extras.
 
-### 类型约定
+### Type contract
 
-业务仓储的签名统一写 `db/types.py` 里的 `Connection` / `Row` 协议，不直接引用任何驱动类型：
+Repository signatures are written against the `Connection` / `Row` protocols in `db/types.py`, never against a driver type:
 
 ```python
 from waimaoban.db.types import Connection, Row
@@ -109,10 +111,8 @@ async def get_admin_id(connection: Connection) -> str | None:
     return None if row is None else str(row["id"])
 ```
 
-`db/mysql_compat.py` 的实现不继承这些协议，靠结构匹配满足；换驱动时只要提供 `execute` / `executemany` / `executescript` / `commit` / `rollback` / `close` 这套最小接口，业务层一行都不用改。驱动本身（aiomysql、pymysql）没有类型存根，所以 `pyproject.toml` 里对这两个包单独放开了 `ignore_missing_imports`——Any 只允许停在驱动边界，不往业务层漏。
+The implementation in `db/mysql_compat.py` doesn't inherit these protocols — it satisfies them structurally. Swapping the driver only requires providing the minimal surface of `execute` / `executemany` / `executescript` / `commit` / `rollback` / `close`; no business code changes. The drivers themselves (aiomysql, pymysql) ship no type stubs, so `pyproject.toml` relaxes `ignore_missing_imports` for those two packages only — `Any` stops at the driver boundary and never leaks into business code.
 
+## License
 
-## 许可证
-
-MIT，见 [LICENSE](LICENSE)。
-
+MIT — see [LICENSE](LICENSE).
