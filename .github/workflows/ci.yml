@@ -35,6 +35,9 @@ jobs:
       - name: mypy（strict）
         run: uv run --no-sync mypy
 
+      - name: README 多语言一致性
+        run: uv run --no-sync python scripts/check_readme_i18n.py
+
   test:
     name: 测试（pytest + MySQL 8.0）
     runs-on: ubuntu-latest
