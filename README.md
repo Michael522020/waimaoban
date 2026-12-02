@@ -36,7 +36,7 @@ graph LR
     server --> channels[Channel adapters]
     server --> cron[Scheduler]
     agent --> llm[Models]
-    agent --> tools[Tools & approvals]
+    agent --> tools[Tools and approvals]
     agent --> kb[Knowledge base]
     cron --> agent
     channels --> agent
