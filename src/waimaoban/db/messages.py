@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 _RESTART_REASON = "服务重启中断"
 
@@ -34,7 +34,7 @@ def _loads(raw: object, fallback: Any) -> Any:
     return parsed
 
 
-def _message(row: aiosqlite.Row) -> MessageRecord:
+def _message(row: Row) -> MessageRecord:
     tool_calls = _loads(row["tool_calls_json"], [])
     refs = _loads(row["refs_json"], [])
     usage = _loads(row["usage_json"], {})
@@ -51,7 +51,7 @@ def _message(row: aiosqlite.Row) -> MessageRecord:
     )
 
 
-async def insert_message(connection: aiosqlite.Connection, record: MessageRecord) -> None:
+async def insert_message(connection: Connection, record: MessageRecord) -> None:
     await connection.execute(
         """
         INSERT INTO messages (
@@ -75,7 +75,7 @@ async def insert_message(connection: aiosqlite.Connection, record: MessageRecord
 
 
 async def update_message(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     message_id: str,
     *,
     content: str | None = None,
@@ -112,7 +112,7 @@ async def update_message(
 
 
 async def list_messages(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     session_id: str,
     *,
     limit: int = 50,
@@ -145,7 +145,7 @@ async def list_messages(
 
 
 async def count_messages(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     session_id: str,
     *,
     viewer_id: str | None = None,
@@ -171,7 +171,7 @@ async def count_messages(
 
 
 async def recent_dialogue(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     session_id: str,
     *,
     limit: int,
@@ -194,7 +194,7 @@ async def recent_dialogue(
     return [_message(row) for row in rows]
 
 
-async def fail_interrupted(connection: aiosqlite.Connection) -> int:
+async def fail_interrupted(connection: Connection) -> int:
     """把未结束的消息标为失败，空内容写入中文原因。"""
     cursor = await connection.execute(
         """

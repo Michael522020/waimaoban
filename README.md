@@ -91,11 +91,26 @@ export WAIMAOBAN_TEST_MYSQL_PASSWORD=你的密码
 # 3. 跑测试与静态检查
 uv run pytest -q
 uv run ruff check src tests
+uv run mypy            # strict，0 issue
 ```
 
-GitHub Actions 用同样的方式跑：`.github/workflows/ci.yml` 起一个 `mysql:8.0` service 容器，先跑 ruff，再跑全部 pytest。MySQL 8 默认的 `caching_sha2_password` 认证需要 `cryptography`，已放进 `dev` 依赖。
+GitHub Actions 用同样的方式跑：`.github/workflows/ci.yml` 起一个 `mysql:8.0` service 容器，`lint` 任务跑 ruff + mypy，`test` 任务跑全部 pytest。MySQL 8 默认的 `caching_sha2_password` 认证需要 `cryptography`，已放进 `dev` 依赖。
 
-> 已知技术债：`db` 层函数沿用了 `aiosqlite.Connection` 的类型标注（运行时已换成 MySQL 兼容层），`mypy --strict` 目前会报类型不匹配，所以 CI 暂不包含 mypy。
+### 类型约定
+
+业务仓储的签名统一写 `db/types.py` 里的 `Connection` / `Row` 协议，不直接引用任何驱动类型：
+
+```python
+from waimaoban.db.types import Connection, Row
+
+async def get_admin_id(connection: Connection) -> str | None:
+    cursor = await connection.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1")
+    row = await cursor.fetchone()
+    return None if row is None else str(row["id"])
+```
+
+`db/mysql_compat.py` 的实现不继承这些协议，靠结构匹配满足；换驱动时只要提供 `execute` / `executemany` / `executescript` / `commit` / `rollback` / `close` 这套最小接口，业务层一行都不用改。驱动本身（aiomysql、pymysql）没有类型存根，所以 `pyproject.toml` 里对这两个包单独放开了 `ignore_missing_imports`——Any 只允许停在驱动边界，不往业务层漏。
+
 
 ## 许可证
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -21,7 +21,7 @@ class ChannelRecord:
     updated_at: str
 
 
-def _channel(row: aiosqlite.Row) -> ChannelRecord:
+def _channel(row: Row) -> ChannelRecord:
     return ChannelRecord(
         id=str(row["id"]),
         type=str(row["type"]),
@@ -36,7 +36,7 @@ def _channel(row: aiosqlite.Row) -> ChannelRecord:
     )
 
 
-async def insert_channel(connection: aiosqlite.Connection, record: ChannelRecord) -> None:
+async def insert_channel(connection: Connection, record: ChannelRecord) -> None:
     await connection.execute(
         """
         INSERT INTO channels (
@@ -62,7 +62,7 @@ async def insert_channel(connection: aiosqlite.Connection, record: ChannelRecord
 
 
 async def list_channels(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str | None,
 ) -> list[ChannelRecord]:
     if owner_id is None:
@@ -82,7 +82,7 @@ async def list_channels(
     return [_channel(row) for row in rows]
 
 
-async def get_channel(connection: aiosqlite.Connection, channel_id: str) -> ChannelRecord | None:
+async def get_channel(connection: Connection, channel_id: str) -> ChannelRecord | None:
     cursor = await connection.execute("SELECT * FROM channels WHERE id = ?", (channel_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -90,7 +90,7 @@ async def get_channel(connection: aiosqlite.Connection, channel_id: str) -> Chan
     return _channel(row)
 
 
-async def update_channel(connection: aiosqlite.Connection, record: ChannelRecord) -> None:
+async def update_channel(connection: Connection, record: ChannelRecord) -> None:
     await connection.execute(
         """
         UPDATE channels
@@ -109,6 +109,6 @@ async def update_channel(connection: aiosqlite.Connection, record: ChannelRecord
     await connection.commit()
 
 
-async def delete_channel(connection: aiosqlite.Connection, channel_id: str) -> None:
+async def delete_channel(connection: Connection, channel_id: str) -> None:
     await connection.execute("DELETE FROM channels WHERE id = ?", (channel_id,))
     await connection.commit()

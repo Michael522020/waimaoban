@@ -16,6 +16,7 @@
   - `LIKE ? ESCAPE '\'` 在 MySQL 下会把 `\'` 当转义引号，改为依赖 MySQL LIKE 默认反斜杠转义。
 - **方言修复（实测发现）**：派生表补别名 `AS recent`（MySQL 强制要求，SQLite 不要求）。
 - **测试全量适配**：conftest 每个测试自动建/删独立 MySQL database（隔离 + 并行安全），3 处 `Database(path)` 构造点改 `Database(settings)`，`test_boot` 的 SQLite 直连断言（`sqlite_master`、`PRAGMA journal_mode=wal`）改 MySQL 查询。**164 项测试全部通过（真实 MySQL 8.0.46，8 分 42 秒）**。
+- **类型层收敛（`db/types.py`）**：业务仓储原来把连接标注成 `aiosqlite.Connection`，运行时却走 MySQL 兼容层，`mypy --strict` 报 198 个 arg-type 错误。新增 `Connection` / `Cursor` / `Row` 三个 Protocol，17 个仓储文件的 157 处标注统一改为协议；`mysql_compat` 不继承、靠结构匹配。同时移除 `aiosqlite` 依赖（此前只剩类型标注在用），`mypy --strict` 归零，CI 增加 lint（ruff + mypy）任务。驱动（aiomysql / pymysql）无类型存根，只在这两个包上放开 `ignore_missing_imports`，Any 不外泄到业务层。
 - **已知差异**：备份功能（`waimaoban backup`）目前只打包本地数据目录（密钥、工作区、日志），数据库内容需用 mysqldump 另行备份——后续版本补 `--with-db` 一键全量备份。
 
 ## 0.2.2（迭代升级）

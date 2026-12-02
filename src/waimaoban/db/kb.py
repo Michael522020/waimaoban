@@ -7,7 +7,7 @@ import struct
 from dataclasses import dataclass
 from typing import Any
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class KbChunkRecord:
     filename: str
 
 
-def _base(row: aiosqlite.Row) -> KnowledgeBaseRecord:
+def _base(row: Row) -> KnowledgeBaseRecord:
     owner = row["owner_id"]
     return KnowledgeBaseRecord(
         id=str(row["id"]),
@@ -57,7 +57,7 @@ def _base(row: aiosqlite.Row) -> KnowledgeBaseRecord:
     )
 
 
-def _doc(row: aiosqlite.Row) -> KbDocRecord:
+def _doc(row: Row) -> KbDocRecord:
     owner = row["owner_id"]
     keys = set(row.keys())
     return KbDocRecord(
@@ -75,7 +75,7 @@ def _doc(row: aiosqlite.Row) -> KbDocRecord:
 
 
 async def insert_knowledge_base(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     record: KnowledgeBaseRecord,
 ) -> None:
     await connection.execute(
@@ -98,7 +98,7 @@ async def insert_knowledge_base(
 
 
 async def list_knowledge_bases(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
 ) -> list[KnowledgeBaseRecord]:
     """管理员看全部。普通用户看自己的，以及别人共享出来的。"""
@@ -120,7 +120,7 @@ async def list_knowledge_bases(
 
 
 async def get_knowledge_base(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     kb_id: str,
     viewer_id: str | None,
 ) -> KnowledgeBaseRecord | None:
@@ -144,7 +144,7 @@ async def get_knowledge_base(
 
 
 async def set_knowledge_base_shared(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     kb_id: str,
     shared: bool,
 ) -> None:
@@ -155,7 +155,7 @@ async def set_knowledge_base_shared(
     await connection.commit()
 
 
-async def set_embed_dim(connection: aiosqlite.Connection, kb_id: str, embed_dim: int) -> None:
+async def set_embed_dim(connection: Connection, kb_id: str, embed_dim: int) -> None:
     await connection.execute(
         "UPDATE knowledge_bases SET embed_dim = ? WHERE id = ?",
         (embed_dim, kb_id),
@@ -163,7 +163,7 @@ async def set_embed_dim(connection: aiosqlite.Connection, kb_id: str, embed_dim:
     await connection.commit()
 
 
-async def insert_kb_doc(connection: aiosqlite.Connection, record: KbDocRecord) -> None:
+async def insert_kb_doc(connection: Connection, record: KbDocRecord) -> None:
     await connection.execute(
         """
         INSERT INTO kb_docs (
@@ -187,7 +187,7 @@ async def insert_kb_doc(connection: aiosqlite.Connection, record: KbDocRecord) -
 
 
 async def list_kb_docs(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
     *,
     kb_id: str | None = None,
@@ -210,7 +210,7 @@ async def list_kb_docs(
     return [_doc(row) for row in rows]
 
 
-async def list_docs_for_base(connection: aiosqlite.Connection, kb_id: str) -> list[KbDocRecord]:
+async def list_docs_for_base(connection: Connection, kb_id: str) -> list[KbDocRecord]:
     cursor = await connection.execute(
         "SELECT * FROM kb_docs WHERE kb_id = ? ORDER BY created_at, id",
         (kb_id,),
@@ -219,7 +219,7 @@ async def list_docs_for_base(connection: aiosqlite.Connection, kb_id: str) -> li
     return [_doc(row) for row in rows]
 
 
-async def get_kb_doc(connection: aiosqlite.Connection, doc_id: str) -> KbDocRecord | None:
+async def get_kb_doc(connection: Connection, doc_id: str) -> KbDocRecord | None:
     cursor = await connection.execute("SELECT * FROM kb_docs WHERE id = ?", (doc_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -228,7 +228,7 @@ async def get_kb_doc(connection: aiosqlite.Connection, doc_id: str) -> KbDocReco
 
 
 async def find_doc_by_hash(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     kb_id: str,
     digest: str,
 ) -> KbDocRecord | None:
@@ -247,7 +247,7 @@ async def find_doc_by_hash(
     return _doc(row)
 
 
-async def get_doc_by_job(connection: aiosqlite.Connection, job_id: str) -> KbDocRecord | None:
+async def get_doc_by_job(connection: Connection, job_id: str) -> KbDocRecord | None:
     cursor = await connection.execute("SELECT * FROM kb_docs WHERE job_id = ?", (job_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -256,7 +256,7 @@ async def get_doc_by_job(connection: aiosqlite.Connection, job_id: str) -> KbDoc
 
 
 async def set_doc_status(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     doc_id: str,
     status: str,
     error: str = "",
@@ -269,7 +269,7 @@ async def set_doc_status(
 
 
 async def replace_chunks(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     doc_id: str,
     chunks: list[tuple[int, list[float], str]],
 ) -> None:
@@ -282,7 +282,7 @@ async def replace_chunks(
 
 
 async def list_chunks_for_base(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     kb_id: str,
 ) -> list[KbChunkRecord]:
     cursor = await connection.execute(
@@ -310,13 +310,13 @@ async def list_chunks_for_base(
     return records
 
 
-async def delete_kb_doc(connection: aiosqlite.Connection, doc_id: str) -> None:
+async def delete_kb_doc(connection: Connection, doc_id: str) -> None:
     await connection.execute("DELETE FROM kb_chunks WHERE doc_id = ?", (doc_id,))
     await connection.execute("DELETE FROM kb_docs WHERE id = ?", (doc_id,))
     await connection.commit()
 
 
-async def list_open_docs(connection: aiosqlite.Connection) -> list[KbDocRecord]:
+async def list_open_docs(connection: Connection) -> list[KbDocRecord]:
     cursor = await connection.execute(
         """
         SELECT * FROM kb_docs

@@ -13,9 +13,6 @@ dependencies = [
     # 运行时数据库驱动：MySQL 8.0
     "aiomysql>=0.3.2",
     "pymysql>=1.1.0",
-    # 仅用于 db 层类型标注（aiosqlite.Connection / aiosqlite.Row），
-    # 实际连接由 db/mysql_compat.py 提供 aiosqlite 风格接口。
-    "aiosqlite>=0.20.0",
     "apscheduler>=3.11.0",
     "bcrypt>=4.2.0",
     "click>=8.1.8",
@@ -95,6 +92,12 @@ packages = ["waimaoban"]
 
 [[tool.mypy.overrides]]
 module = "apscheduler.*"
+ignore_missing_imports = true
+
+# MySQL 驱动没有 py.typed / 类型存根。允许在驱动边界（db/mysql_compat.py、
+# db/pool.py）拿到 Any，业务层仍由 db/types.py 的 Protocol 约束。
+[[tool.mypy.overrides]]
+module = ["aiomysql.*", "pymysql.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

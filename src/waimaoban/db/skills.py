@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,7 @@ class SkillRecord:
     created_at: str
 
 
-def _skill(row: aiosqlite.Row) -> SkillRecord:
+def _skill(row: Row) -> SkillRecord:
     scope = row["expert_scope"]
     owner = row["owner_id"]
     return SkillRecord(
@@ -33,7 +33,7 @@ def _skill(row: aiosqlite.Row) -> SkillRecord:
 
 
 async def list_skills(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
 ) -> list[SkillRecord]:
     """viewer_id 为空表示管理员查看全部，否则只返回该用户的技能。"""
@@ -50,7 +50,7 @@ async def list_skills(
     return [_skill(row) for row in rows]
 
 
-async def insert_skill(connection: aiosqlite.Connection, record: SkillRecord) -> None:
+async def insert_skill(connection: Connection, record: SkillRecord) -> None:
     await connection.execute(
         """
         INSERT INTO skills (id, name, path, enabled, expert_scope, owner_id, created_at)
@@ -70,7 +70,7 @@ async def insert_skill(connection: aiosqlite.Connection, record: SkillRecord) ->
 
 
 async def update_skill_enabled(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     skill_id: str,
     enabled: bool,
 ) -> None:
@@ -81,13 +81,13 @@ async def update_skill_enabled(
     await connection.commit()
 
 
-async def delete_skill(connection: aiosqlite.Connection, skill_id: str) -> None:
+async def delete_skill(connection: Connection, skill_id: str) -> None:
     await connection.execute("DELETE FROM skills WHERE id = ?", (skill_id,))
     await connection.commit()
 
 
 async def get_skill(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     skill_id: str,
     viewer_id: str | None,
 ) -> SkillRecord | None:

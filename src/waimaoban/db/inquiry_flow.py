@@ -10,7 +10,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ def _new_id() -> str:
     return str(uuid.uuid4())
 
 
-def _inquiry(row: aiosqlite.Row) -> InquiryFlowRecord:
+def _inquiry(row: Row) -> InquiryFlowRecord:
     return InquiryFlowRecord(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -88,7 +88,7 @@ def _inquiry(row: aiosqlite.Row) -> InquiryFlowRecord:
     )
 
 
-def _customer(row: aiosqlite.Row) -> CustomerProfile:
+def _customer(row: Row) -> CustomerProfile:
     return CustomerProfile(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -104,7 +104,7 @@ def _customer(row: aiosqlite.Row) -> CustomerProfile:
 
 
 async def insert_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     source: str = "",
@@ -155,7 +155,7 @@ async def insert_inquiry(
 
 
 async def get_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     inquiry_id: str,
 ) -> InquiryFlowRecord | None:
@@ -169,7 +169,7 @@ async def get_inquiry(
 
 
 async def list_inquiry_flows(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     status: str = "",
@@ -196,7 +196,7 @@ async def list_inquiry_flows(
 
 
 async def update_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     inquiry_id: str,
     *,
@@ -248,7 +248,7 @@ async def update_inquiry(
 
 
 async def unanswered_inquiries(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     before: str,
@@ -268,7 +268,7 @@ async def unanswered_inquiries(
 # ---------- 客户档案 ----------
 
 async def insert_customer(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     company: str,
@@ -306,7 +306,7 @@ async def insert_customer(
 
 
 async def get_customer(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     customer_id: str,
 ) -> CustomerProfile | None:
@@ -320,7 +320,7 @@ async def get_customer(
 
 
 async def list_customers(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[CustomerProfile]:
     """列出客户档案。"""

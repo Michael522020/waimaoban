@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -22,7 +22,7 @@ class MemorySearchRow:
     bm25: float
 
 
-def _memory(row: aiosqlite.Row) -> MemoryRecord:
+def _memory(row: Row) -> MemoryRecord:
     return MemoryRecord(
         id=str(row["id"]),
         expert_id=str(row["expert_id"]),
@@ -32,7 +32,7 @@ def _memory(row: aiosqlite.Row) -> MemoryRecord:
     )
 
 
-async def insert_memory(connection: aiosqlite.Connection, record: MemoryRecord) -> None:
+async def insert_memory(connection: Connection, record: MemoryRecord) -> None:
     await connection.execute(
         """
         INSERT INTO memories (id, expert_id, content, kind, created_at)
@@ -44,7 +44,7 @@ async def insert_memory(connection: aiosqlite.Connection, record: MemoryRecord) 
 
 
 async def get_memory(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     memory_id: str,
 ) -> MemoryRecord | None:
@@ -59,7 +59,7 @@ async def get_memory(
 
 
 async def delete_memory(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     memory_id: str,
     *,
@@ -84,7 +84,7 @@ async def delete_memory(
 
 
 async def list_memories(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     *,
     limit: int,
@@ -132,7 +132,7 @@ async def list_memories(
 
 
 async def list_all_memories(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     *,
     viewer_id: str | None = None,
@@ -161,7 +161,7 @@ async def list_all_memories(
 
 
 async def search_memories(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     query: str,
     *,
@@ -189,7 +189,7 @@ async def search_memories(
 
 
 async def search_memories_like(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     query: str,
     *,

@@ -9,8 +9,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import aiosqlite
-
+from waimaoban.db.types import Connection, Row
 from waimaoban.errors import ConfigError, StorageError
 from waimaoban.passwords import hash_password, validate_username
 
@@ -26,7 +25,7 @@ class UserRecord:
     preferences_json: str = ""
 
 
-def _user(row: aiosqlite.Row) -> UserRecord:
+def _user(row: Row) -> UserRecord:
     return UserRecord(
         id=str(row["id"]),
         username=str(row["username"]),
@@ -36,7 +35,7 @@ def _user(row: aiosqlite.Row) -> UserRecord:
     )
 
 
-def _optional_text(row: aiosqlite.Row, key: str) -> str:
+def _optional_text(row: Row, key: str) -> str:
     """读取可空文本列；列不存在时返回空字符串（兼容旧库）。"""
     try:
         value = row[key]
@@ -45,7 +44,7 @@ def _optional_text(row: aiosqlite.Row, key: str) -> str:
     return "" if value is None else str(value)
 
 
-async def get_admin_id(connection: aiosqlite.Connection) -> str | None:
+async def get_admin_id(connection: Connection) -> str | None:
     cursor = await connection.execute(
         "SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1"
     )
@@ -55,7 +54,7 @@ async def get_admin_id(connection: aiosqlite.Connection) -> str | None:
     return str(row["id"])
 
 
-async def admin_exists(connection: aiosqlite.Connection) -> bool:
+async def admin_exists(connection: Connection) -> bool:
     cursor = await connection.execute(
         "SELECT 1 FROM users WHERE role = 'admin' LIMIT 1"
     )
@@ -63,7 +62,7 @@ async def admin_exists(connection: aiosqlite.Connection) -> bool:
     return row is not None
 
 
-async def count_admins(connection: aiosqlite.Connection) -> int:
+async def count_admins(connection: Connection) -> int:
     cursor = await connection.execute("SELECT COUNT(*) AS total FROM users WHERE role = 'admin'")
     row = await cursor.fetchone()
     if row is None:
@@ -72,7 +71,7 @@ async def count_admins(connection: aiosqlite.Connection) -> int:
 
 
 async def create_admin(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     username: str,
     password: str,
 ) -> str:
@@ -80,7 +79,7 @@ async def create_admin(
 
 
 async def insert_user(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     username: str,
     password: str,
     role: str,
@@ -104,7 +103,7 @@ async def insert_user(
     return user_id
 
 
-async def get_user(connection: aiosqlite.Connection, user_id: str) -> UserRecord | None:
+async def get_user(connection: Connection, user_id: str) -> UserRecord | None:
     cursor = await connection.execute(
         "SELECT id, username, role, created_at FROM users WHERE id = ?",
         (user_id,),
@@ -116,7 +115,7 @@ async def get_user(connection: aiosqlite.Connection, user_id: str) -> UserRecord
 
 
 async def get_user_with_password(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     username: str,
 ) -> tuple[UserRecord, str] | None:
     cursor = await connection.execute(
@@ -129,7 +128,7 @@ async def get_user_with_password(
     return _user(row), str(row["password_hash"])
 
 
-async def list_users(connection: aiosqlite.Connection) -> list[UserRecord]:
+async def list_users(connection: Connection) -> list[UserRecord]:
     cursor = await connection.execute(
         "SELECT id, username, role, created_at FROM users ORDER BY created_at, id"
     )
@@ -138,7 +137,7 @@ async def list_users(connection: aiosqlite.Connection) -> list[UserRecord]:
 
 
 async def update_user(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str,
     *,
     role: str | None = None,
@@ -164,7 +163,7 @@ async def update_user(
     await connection.commit()
 
 
-async def read_preferences(connection: aiosqlite.Connection, user_id: str) -> dict[str, object]:
+async def read_preferences(connection: Connection, user_id: str) -> dict[str, object]:
     """读取用户偏好字典；无偏好或解析失败返回空字典。"""
     cursor = await connection.execute(
         "SELECT preferences_json FROM users WHERE id = ?",
@@ -184,7 +183,7 @@ async def read_preferences(connection: aiosqlite.Connection, user_id: str) -> di
 
 
 async def write_preferences(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str,
     preferences: dict[str, object],
 ) -> None:
@@ -197,7 +196,7 @@ async def write_preferences(
 
 
 async def set_profile_preference(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str,
     profile_id: str,
 ) -> None:
@@ -207,7 +206,7 @@ async def set_profile_preference(
     await write_preferences(connection, user_id, preferences)
 
 
-async def delete_user_cascade(connection: aiosqlite.Connection, user_id: str) -> list[str]:
+async def delete_user_cascade(connection: Connection, user_id: str) -> list[str]:
     """删除用户及其专家、会话、记忆。返回被删除的专家 id。"""
     # 写事务立即取写锁，避免 WAL 下并发写升级锁时死锁。
     await connection.execute("BEGIN IMMEDIATE")

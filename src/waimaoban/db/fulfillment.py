@@ -9,7 +9,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ def _new_id() -> str:
     return str(uuid.uuid4())
 
 
-def _order(row: aiosqlite.Row) -> OrderRecord:
+def _order(row: Row) -> OrderRecord:
     return OrderRecord(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -80,7 +80,7 @@ def _order(row: aiosqlite.Row) -> OrderRecord:
     )
 
 
-def _milestone(row: aiosqlite.Row) -> MilestoneRecord:
+def _milestone(row: Row) -> MilestoneRecord:
     return MilestoneRecord(
         id=str(row["id"]),
         order_id=str(row["order_id"]),
@@ -92,7 +92,7 @@ def _milestone(row: aiosqlite.Row) -> MilestoneRecord:
     )
 
 
-def _complaint(row: aiosqlite.Row) -> ComplaintRecord:
+def _complaint(row: Row) -> ComplaintRecord:
     return ComplaintRecord(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -112,7 +112,7 @@ def _complaint(row: aiosqlite.Row) -> ComplaintRecord:
 # ---------- 订单 ----------
 
 async def insert_order(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     order_no: str,
@@ -162,7 +162,7 @@ async def insert_order(
 
 
 async def get_order(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     order_id: str,
 ) -> OrderRecord | None:
@@ -176,7 +176,7 @@ async def get_order(
 
 
 async def list_orders(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[OrderRecord]:
     """列出订单。"""
@@ -188,7 +188,7 @@ async def list_orders(
 
 
 async def update_order(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     order_id: str,
     *,
@@ -220,7 +220,7 @@ async def update_order(
 
 
 async def list_milestones(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     order_id: str,
 ) -> list[MilestoneRecord]:
     """列出订单的里程碑。"""
@@ -232,7 +232,7 @@ async def list_milestones(
 
 
 async def complete_milestone(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     order_id: str,
     key: str,
@@ -263,7 +263,7 @@ async def complete_milestone(
 # ---------- 客诉 ----------
 
 async def insert_complaint(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     title: str,
@@ -298,7 +298,7 @@ async def insert_complaint(
 
 
 async def get_complaint(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     complaint_id: str,
 ) -> ComplaintRecord | None:
@@ -312,7 +312,7 @@ async def get_complaint(
 
 
 async def list_complaints(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[ComplaintRecord]:
     """列出客诉。"""
@@ -324,7 +324,7 @@ async def list_complaints(
 
 
 async def update_complaint(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     complaint_id: str,
     *,
@@ -363,7 +363,7 @@ async def update_complaint(
 
 
 async def insert_complaint_action(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     complaint_id: str,
     *,
     action: str,
@@ -381,7 +381,7 @@ async def insert_complaint_action(
 
 
 async def list_complaint_actions(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     complaint_id: str,
 ) -> list[dict[str, str]]:
     """列出客诉的闭环动作。"""

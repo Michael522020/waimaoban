@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,7 @@ class McpServerRecord:
     created_at: str
 
 
-def _server(row: aiosqlite.Row) -> McpServerRecord:
+def _server(row: Row) -> McpServerRecord:
     raw_args = row["args_json"]
     parsed = json.loads(str(raw_args)) if raw_args else []
     args = tuple(str(item) for item in parsed) if isinstance(parsed, list) else ()
@@ -49,7 +49,7 @@ def _server(row: aiosqlite.Row) -> McpServerRecord:
     )
 
 
-async def insert_mcp_server(connection: aiosqlite.Connection, record: McpServerRecord) -> None:
+async def insert_mcp_server(connection: Connection, record: McpServerRecord) -> None:
     await connection.execute(
         """
         INSERT INTO mcp_servers (
@@ -78,7 +78,7 @@ async def insert_mcp_server(connection: aiosqlite.Connection, record: McpServerR
 
 
 async def list_mcp_servers(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
 ) -> list[McpServerRecord]:
     if viewer_id is None:
@@ -97,7 +97,7 @@ async def list_mcp_servers(
 
 
 async def get_mcp_server(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     server_id: str,
     viewer_id: str | None,
 ) -> McpServerRecord | None:
@@ -114,7 +114,7 @@ async def get_mcp_server(
     return _server(row)
 
 
-async def update_mcp_server(connection: aiosqlite.Connection, record: McpServerRecord) -> None:
+async def update_mcp_server(connection: Connection, record: McpServerRecord) -> None:
     await connection.execute(
         """
         UPDATE mcp_servers
@@ -141,14 +141,14 @@ async def update_mcp_server(connection: aiosqlite.Connection, record: McpServerR
     await connection.commit()
 
 
-async def delete_mcp_server(connection: aiosqlite.Connection, server_id: str) -> None:
+async def delete_mcp_server(connection: Connection, server_id: str) -> None:
     await connection.execute("DELETE FROM mcp_bindings WHERE server_id = ?", (server_id,))
     await connection.execute("DELETE FROM mcp_servers WHERE id = ?", (server_id,))
     await connection.commit()
 
 
 async def replace_mcp_bindings(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     server_id: str,
     expert_ids: list[str],
 ) -> None:
@@ -160,7 +160,7 @@ async def replace_mcp_bindings(
     await connection.commit()
 
 
-async def list_mcp_bindings(connection: aiosqlite.Connection) -> dict[str, tuple[str, ...]]:
+async def list_mcp_bindings(connection: Connection) -> dict[str, tuple[str, ...]]:
     cursor = await connection.execute(
         "SELECT server_id, expert_id FROM mcp_bindings ORDER BY server_id, expert_id"
     )

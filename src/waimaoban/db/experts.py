@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
-
+from waimaoban.db.types import Connection, Row
 from waimaoban.errors import StorageError
 
 
@@ -24,7 +23,7 @@ class ExpertRecord:
     updated_at: str
 
 
-def _expert(row: aiosqlite.Row) -> ExpertRecord:
+def _expert(row: Row) -> ExpertRecord:
     model_id = row["model_id"]
     return ExpertRecord(
         id=str(row["id"]),
@@ -41,7 +40,7 @@ def _expert(row: aiosqlite.Row) -> ExpertRecord:
     )
 
 
-async def insert_expert(connection: aiosqlite.Connection, record: ExpertRecord) -> None:
+async def insert_expert(connection: Connection, record: ExpertRecord) -> None:
     await connection.execute(
         """
         INSERT INTO experts (
@@ -66,7 +65,7 @@ async def insert_expert(connection: aiosqlite.Connection, record: ExpertRecord) 
     await connection.commit()
 
 
-async def get_expert(connection: aiosqlite.Connection, expert_id: str) -> ExpertRecord | None:
+async def get_expert(connection: Connection, expert_id: str) -> ExpertRecord | None:
     cursor = await connection.execute("SELECT * FROM experts WHERE id = ?", (expert_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -75,7 +74,7 @@ async def get_expert(connection: aiosqlite.Connection, expert_id: str) -> Expert
 
 
 async def list_experts(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     include_deleted: bool = False,
@@ -99,7 +98,7 @@ async def list_experts(
 
 
 async def list_visible_experts(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
 ) -> list[ExpertRecord]:
     """viewer_id 为空时管理员查看全部未删除专家；否则只看自己的和已共享的。"""
@@ -125,7 +124,7 @@ async def list_visible_experts(
 
 
 async def get_visible_expert(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     viewer_id: str | None,
 ) -> ExpertRecord | None:
@@ -137,7 +136,7 @@ async def get_visible_expert(
     return None
 
 
-async def list_runnable_experts(connection: aiosqlite.Connection) -> list[ExpertRecord]:
+async def list_runnable_experts(connection: Connection) -> list[ExpertRecord]:
     cursor = await connection.execute(
         """
         SELECT * FROM experts
@@ -164,7 +163,7 @@ _UPDATABLE = frozenset(
 
 
 async def update_expert(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     expert_id: str,
     fields: dict[str, object],
 ) -> None:

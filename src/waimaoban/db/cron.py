@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class NotificationRecord:
     created_at: str
 
 
-def _job(row: aiosqlite.Row) -> CronJobRecord:
+def _job(row: Row) -> CronJobRecord:
     return CronJobRecord(
         id=str(row["id"]),
         expert_id=str(row["expert_id"]),
@@ -48,7 +48,7 @@ def _job(row: aiosqlite.Row) -> CronJobRecord:
     )
 
 
-def _note(row: aiosqlite.Row) -> NotificationRecord:
+def _note(row: Row) -> NotificationRecord:
     return NotificationRecord(
         id=str(row["id"]),
         user_id=str(row["user_id"]),
@@ -61,7 +61,7 @@ def _note(row: aiosqlite.Row) -> NotificationRecord:
     )
 
 
-async def insert_cron_job(connection: aiosqlite.Connection, record: CronJobRecord) -> None:
+async def insert_cron_job(connection: Connection, record: CronJobRecord) -> None:
     await connection.execute(
         """
         INSERT INTO cron_jobs (
@@ -86,7 +86,7 @@ async def insert_cron_job(connection: aiosqlite.Connection, record: CronJobRecor
 
 
 async def list_cron_jobs(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str | None,
 ) -> list[CronJobRecord]:
     if owner_id is None:
@@ -106,7 +106,7 @@ async def list_cron_jobs(
     return [_job(row) for row in rows]
 
 
-async def get_cron_job(connection: aiosqlite.Connection, job_id: str) -> CronJobRecord | None:
+async def get_cron_job(connection: Connection, job_id: str) -> CronJobRecord | None:
     cursor = await connection.execute("SELECT * FROM cron_jobs WHERE id = ?", (job_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -114,7 +114,7 @@ async def get_cron_job(connection: aiosqlite.Connection, job_id: str) -> CronJob
     return _job(row)
 
 
-async def update_cron_job(connection: aiosqlite.Connection, record: CronJobRecord) -> None:
+async def update_cron_job(connection: Connection, record: CronJobRecord) -> None:
     await connection.execute(
         """
         UPDATE cron_jobs
@@ -135,13 +135,13 @@ async def update_cron_job(connection: aiosqlite.Connection, record: CronJobRecor
     await connection.commit()
 
 
-async def delete_cron_job(connection: aiosqlite.Connection, job_id: str) -> None:
+async def delete_cron_job(connection: Connection, job_id: str) -> None:
     await connection.execute("DELETE FROM cron_jobs WHERE id = ?", (job_id,))
     await connection.commit()
 
 
 async def insert_notification(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     record: NotificationRecord,
 ) -> None:
     await connection.execute(
@@ -166,7 +166,7 @@ async def insert_notification(
 
 
 async def list_notifications(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str | None,
     *,
     limit: int = 50,

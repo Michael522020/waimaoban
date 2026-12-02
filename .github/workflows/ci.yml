@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   lint:
-    name: 代码规范（ruff）
+    name: 静态检查（ruff + mypy）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,6 +31,9 @@ jobs:
 
       - name: ruff check
         run: uv run --no-sync ruff check src tests
+
+      - name: mypy（strict）
+        run: uv run --no-sync mypy
 
   test:
     name: 测试（pytest + MySQL 8.0）

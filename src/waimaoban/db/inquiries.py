@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ class InquiryRecord:
     updated_at: str
 
 
-def _inquiry(row: aiosqlite.Row) -> InquiryRecord:
+def _inquiry(row: Row) -> InquiryRecord:
     return InquiryRecord(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -39,7 +39,7 @@ def _inquiry(row: aiosqlite.Row) -> InquiryRecord:
 
 
 async def insert_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     *,
     owner_id: str,
     company: str,
@@ -87,7 +87,7 @@ async def insert_inquiry(
 
 
 async def list_inquiries(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str | None,
     *,
     status: str = "",
@@ -122,7 +122,7 @@ async def list_inquiries(
 
 
 async def get_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     inquiry_id: str,
     owner_id: str | None,
 ) -> InquiryRecord | None:
@@ -140,7 +140,7 @@ async def get_inquiry(
 
 
 async def update_inquiry(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     record: InquiryRecord,
 ) -> InquiryRecord:
     updated = InquiryRecord(

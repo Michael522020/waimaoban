@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 _SECRET_KEYS = frozenset({"password", "api_key", "authorization", "access_token", "secret"})
 
@@ -39,7 +39,7 @@ def redact(value: object) -> object:
 
 
 async def insert_audit(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     *,
     user_id: str | None,
     tool: str,
@@ -66,7 +66,7 @@ async def insert_audit(
 
 
 async def list_audit(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     *,
     user_id: str | None,
     tool: str | None,
@@ -101,7 +101,7 @@ async def list_audit(
     return [_audit(row) for row in rows], total
 
 
-def _audit(row: aiosqlite.Row) -> AuditRecord:
+def _audit(row: Row) -> AuditRecord:
     raw = row["args_json"]
     try:
         parsed = json.loads(str(raw)) if raw else {}

@@ -10,8 +10,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-import aiosqlite
-
+from waimaoban.db.types import Connection, Row
 from waimaoban.errors import StorageError
 
 
@@ -80,7 +79,7 @@ def _new_id() -> str:
     return str(uuid.uuid4())
 
 
-def _contact(row: aiosqlite.Row) -> DevmailContact:
+def _contact(row: Row) -> DevmailContact:
     return DevmailContact(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -95,7 +94,7 @@ def _contact(row: aiosqlite.Row) -> DevmailContact:
     )
 
 
-def _sequence(row: aiosqlite.Row) -> DevmailSequence:
+def _sequence(row: Row) -> DevmailSequence:
     return DevmailSequence(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -105,7 +104,7 @@ def _sequence(row: aiosqlite.Row) -> DevmailSequence:
     )
 
 
-def _step(row: aiosqlite.Row) -> DevmailStep:
+def _step(row: Row) -> DevmailStep:
     return DevmailStep(
         id=str(row["id"]),
         sequence_id=str(row["sequence_id"]),
@@ -117,7 +116,7 @@ def _step(row: aiosqlite.Row) -> DevmailStep:
     )
 
 
-def _send(row: aiosqlite.Row) -> DevmailSend:
+def _send(row: Row) -> DevmailSend:
     return DevmailSend(
         id=str(row["id"]),
         owner_id=str(row["owner_id"]),
@@ -142,7 +141,7 @@ def _send(row: aiosqlite.Row) -> DevmailSend:
 
 
 async def insert_contact(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     company: str,
@@ -180,7 +179,7 @@ async def insert_contact(
 
 
 async def list_contacts(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[DevmailContact]:
     """列出联系人。"""
@@ -192,7 +191,7 @@ async def list_contacts(
 
 
 async def get_contact(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     contact_id: str,
 ) -> DevmailContact | None:
@@ -206,7 +205,7 @@ async def get_contact(
 
 
 async def insert_sequence(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     name: str,
@@ -252,7 +251,7 @@ async def insert_sequence(
 
 
 async def list_sequences(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[DevmailSequence]:
     """列出序列。"""
@@ -264,7 +263,7 @@ async def list_sequences(
 
 
 async def list_steps(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     sequence_id: str,
 ) -> list[DevmailStep]:
     """列出序列的步骤。"""
@@ -276,7 +275,7 @@ async def list_steps(
 
 
 async def sequence_contact_ids(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     sequence_id: str,
 ) -> list[str]:
     """取序列关联的联系人 id。"""
@@ -288,7 +287,7 @@ async def sequence_contact_ids(
 
 
 async def contact_in_active_sequences(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     contact_id: str,
 ) -> list[str]:
@@ -306,7 +305,7 @@ async def contact_in_active_sequences(
 
 
 async def insert_send(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     *,
     contact_id: str,
@@ -351,7 +350,7 @@ async def insert_send(
 
 
 async def get_send(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     send_id: str,
 ) -> DevmailSend | None:
@@ -365,7 +364,7 @@ async def get_send(
 
 
 async def list_sends(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
 ) -> list[DevmailSend]:
     """列出全部发送记录。"""
@@ -377,7 +376,7 @@ async def list_sends(
 
 
 async def mark_sent(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     send_id: str,
     *,
     sent_at: str,
@@ -391,7 +390,7 @@ async def mark_sent(
 
 
 async def count_sends_by_contact(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     contact_id: str,
 ) -> int:
@@ -406,7 +405,7 @@ async def count_sends_by_contact(
 
 
 async def count_sent_today(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     today_prefix: str,
 ) -> int:
@@ -420,7 +419,7 @@ async def count_sent_today(
 
 
 async def delete_sequence(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     owner_id: str,
     sequence_id: str,
 ) -> bool:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -16,7 +16,7 @@ class SessionRecord:
     created_at: str
 
 
-def _session(row: aiosqlite.Row) -> SessionRecord:
+def _session(row: Row) -> SessionRecord:
     return SessionRecord(
         id=str(row["id"]),
         expert_id=str(row["expert_id"]),
@@ -26,7 +26,7 @@ def _session(row: aiosqlite.Row) -> SessionRecord:
     )
 
 
-async def insert_session(connection: aiosqlite.Connection, record: SessionRecord) -> None:
+async def insert_session(connection: Connection, record: SessionRecord) -> None:
     await connection.execute(
         """
         INSERT INTO sessions (id, expert_id, user_id, title, created_at)
@@ -37,7 +37,7 @@ async def insert_session(connection: aiosqlite.Connection, record: SessionRecord
     await connection.commit()
 
 
-async def get_session(connection: aiosqlite.Connection, session_id: str) -> SessionRecord | None:
+async def get_session(connection: Connection, session_id: str) -> SessionRecord | None:
     cursor = await connection.execute("SELECT * FROM sessions WHERE id = ?", (session_id,))
     row = await cursor.fetchone()
     if row is None:
@@ -46,7 +46,7 @@ async def get_session(connection: aiosqlite.Connection, session_id: str) -> Sess
 
 
 async def list_visible_sessions(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     viewer_id: str | None,
     *,
     expert_id: str | None = None,
@@ -70,7 +70,7 @@ async def list_visible_sessions(
 
 
 async def get_visible_session(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     session_id: str,
     viewer_id: str | None,
 ) -> SessionRecord | None:
@@ -83,7 +83,7 @@ async def get_visible_session(
 
 
 async def list_sessions(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str,
     *,
     expert_id: str | None = None,

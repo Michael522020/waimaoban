@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-import aiosqlite
+from waimaoban.db.types import Connection, Row
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ def _loads(raw: object) -> dict[str, Any]:
     return {}
 
 
-def _record(row: aiosqlite.Row) -> ApprovalRecord:
+def _record(row: Row) -> ApprovalRecord:
     user_id = row["user_id"]
     return ApprovalRecord(
         id=str(row["id"]),
@@ -48,7 +48,7 @@ def _record(row: aiosqlite.Row) -> ApprovalRecord:
 
 
 async def insert_approval(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     record: ApprovalRecord,
 ) -> None:
     await connection.execute(
@@ -75,7 +75,7 @@ async def insert_approval(
 
 
 async def get_approval(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     approval_id: str,
 ) -> ApprovalRecord | None:
     cursor = await connection.execute(
@@ -89,7 +89,7 @@ async def get_approval(
 
 
 async def list_pending_approvals(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     user_id: str | None,
 ) -> list[ApprovalRecord]:
     if user_id is None:
@@ -114,7 +114,7 @@ async def list_pending_approvals(
 
 
 async def set_approval_status(
-    connection: aiosqlite.Connection,
+    connection: Connection,
     approval_id: str,
     status: str,
 ) -> None:
