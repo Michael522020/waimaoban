@@ -1,0 +1,59 @@
+name: Nightly
+
+on:
+  schedule:
+    # 每天 18:17 UTC（北京时间次日 02:17），错开整点高峰
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  slow:
+    name: 慢用例（pytest -m slow）
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: wmb_test_pwd
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: waimaoban_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pwmb_test_pwd --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+
+    env:
+      WAIMAOBAN_TEST_MYSQL_HOST: 127.0.0.1
+      WAIMAOBAN_TEST_MYSQL_PORT: "3306"
+      WAIMAOBAN_TEST_MYSQL_USER: root
+      WAIMAOBAN_TEST_MYSQL_PASSWORD: wmb_test_pwd
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+
+      - name: 安装依赖
+        run: uv sync --locked --extra dev
+
+      - name: 运行慢用例
+        # addopts 默认是 `-m 'not slow'`，这里显式覆盖成只跑 slow。
+        run: uv run --no-sync pytest -m slow -q
+
+      - name: 失败时输出服务日志
+        if: failure()
+        run: docker logs "${{ job.services.mysql.id }}" 2>&1 | tail -100

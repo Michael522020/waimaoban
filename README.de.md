@@ -91,12 +91,26 @@ export WAIMAOBAN_TEST_MYSQL_USER=root
 export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
 # 3. Tests und statische Prüfungen ausführen
-uv run pytest -q
+uv run pytest -q                      # schnelle Suite (slow standardmäßig abgewählt)
+uv run pytest -m slow -q              # nur slow, ca. 80 s
+uv run pytest -m "" -q                # alles, ca. 8 min
 uv run ruff check src tests scripts
 uv run mypy            # strict, keine Befunde
 ```
 
 GitHub Actions macht dasselbe: `.github/workflows/ci.yml` startet einen `mysql:8.0`-Servicecontainer, danach führt der `lint`-Job ruff und mypy aus, der `test`-Job die komplette pytest-Suite. MySQL 8 authentifiziert standardmäßig über `caching_sha2_password`, was `cryptography` voraussetzt — liegt bereits in den `dev`-Extras.
+
+### Langsame Testfälle
+
+Einige Fälle warten auf echte Zeit oder starten echte Prozesse: ein Zeitplan-Task läuft in den Timeout, ein MCP-Server hängt, ein Subprozess fährt den Webserver hoch, bcrypt-Hashing. Sie tragen `@pytest.mark.slow` und werden **standardmäßig abgewählt** (`addopts = "-m 'not slow'"`), damit die PR-Suite schnell bleibt. `.github/workflows/nightly.yml` führt sie täglich aus.
+
+Jeder Fall, der auf eine echte Uhr wartet oder einen Prozess startet, bekommt den Marker:
+
+```python
+@pytest.mark.slow
+def test_call_timeout_is_told_to_the_model(...) -> None:
+    ...
+```
 
 ### Mehrsprachige Dokumentation
 

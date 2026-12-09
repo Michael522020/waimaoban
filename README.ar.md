@@ -93,12 +93,26 @@ export WAIMAOBAN_TEST_MYSQL_USER=root
 export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
 # 3. تشغيل الاختبارات والفحوص الثابتة
-uv run pytest -q
+uv run pytest -q                      # الحزمة السريعة (slow مستبعدة افتراضيًا)
+uv run pytest -m slow -q              # slow فقط، نحو 80 ثانية
+uv run pytest -m "" -q                # الكل، نحو 8 دقائق
 uv run ruff check src tests scripts
 uv run mypy            # strict، دون ملاحظات
 ```
 
 يفعل GitHub Actions الشيء نفسه: يشغّل `.github/workflows/ci.yml` حاوية خدمة `mysql:8.0`، ثم ينفّذ مهمة `lint` كلا من ruff وmypy، وتنفّذ مهمة `test` كامل حزمة pytest. يستخدم MySQL 8 افتراضيًا مصادقة `caching_sha2_password` التي تتطلب `cryptography`، وهي مضمنة أصلًا في إضافات `dev`.
+
+### الحالات البطيئة
+
+بعض الحالات تنتظر زمنًا حقيقيًا أو تشغّل عمليات حقيقية: مهمة مجدولة تنتهي مهلتها، خادم MCP يتوقف، عملية فرعية تشغّل خادم الويب، تجزئة bcrypt. هذه موسومة بـ `@pytest.mark.slow` و**مستبعدة افتراضيًا** (`addopts = "-m 'not slow'"`) لتبقى حزمة PR سريعة. ويشغّلها `.github/workflows/nightly.yml` مرة يوميًا.
+
+أي حالة تنتظر ساعة حقيقية أو تشغّل عملية تُوسم بهذا الوسم:
+
+```python
+@pytest.mark.slow
+def test_call_timeout_is_told_to_the_model(...) -> None:
+    ...
+```
 
 ### التوثيق متعدد اللغات
 

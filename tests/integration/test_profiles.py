@@ -204,6 +204,7 @@ def test_admin_assign_profile_for_user(client: TestClient) -> None:
     assert assigned.json()["profile"] == "kuajing"
 
 
+@pytest.mark.slow
 def test_admin_assign_profile_does_not_lock_user_choice(client: TestClient) -> None:
     """管理员指定的是"默认"，用户登录页仍可改选。"""
     token = _login(client)

@@ -82,6 +82,7 @@ def test_init_rejects_weak_password(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     assert not tmp_path.exists() or not any(tmp_path.iterdir())
 
 
+@pytest.mark.slow
 def test_init_then_health(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     data_dir = tmp_path / "data"
     monkeypatch.setenv("WAIMAOBAN_DATA_DIR", str(data_dir))

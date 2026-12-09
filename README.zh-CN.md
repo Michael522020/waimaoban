@@ -91,12 +91,26 @@ export WAIMAOBAN_TEST_MYSQL_USER=root
 export WAIMAOBAN_TEST_MYSQL_PASSWORD=你的密码
 
 # 3. 跑测试与静态检查
-uv run pytest -q
+uv run pytest -q                      # 快速套件（默认跳过慢用例）
+uv run pytest -m slow -q              # 只跑慢用例，约 80 秒
+uv run pytest -m "" -q                # 全量，约 8 分钟
 uv run ruff check src tests scripts
 uv run mypy            # strict，0 issue
 ```
 
 GitHub Actions 用同样的方式跑：`.github/workflows/ci.yml` 起一个 `mysql:8.0` service 容器，`lint` 任务跑 ruff + mypy，`test` 任务跑全部 pytest。MySQL 8 默认的 `caching_sha2_password` 认证需要 `cryptography`，已放进 `dev` 依赖。
+
+### 慢用例
+
+少数用例要等真实时间或起真实进程：定时任务超时、MCP 服务挂起、子进程启动网页服务、bcrypt 哈希。它们标了 `@pytest.mark.slow`，**默认不跑**（`addopts = "-m 'not slow'"`），保证 PR 套件够快。`.github/workflows/nightly.yml` 每天跑一次。
+
+凡是要等真实时钟或起进程的用例，都加上这个标记：
+
+```python
+@pytest.mark.slow
+def test_call_timeout_is_told_to_the_model(...) -> None:
+    ...
+```
 
 ### 多语言文档
 

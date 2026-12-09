@@ -91,12 +91,26 @@ export WAIMAOBAN_TEST_MYSQL_USER=root
 export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
 # 3. 테스트와 정적 검사 실행
-uv run pytest -q
+uv run pytest -q                      # 빠른 스위트(slow는 기본 제외)
+uv run pytest -m slow -q              # slow만, 약 80초
+uv run pytest -m "" -q                # 전체, 약 8분
 uv run ruff check src tests scripts
 uv run mypy            # strict, 지적 0건
 ```
 
 GitHub Actions도 같은 방식으로 돌립니다. `.github/workflows/ci.yml`이 `mysql:8.0` service 컨테이너를 띄우고, `lint` 작업이 ruff와 mypy를, `test` 작업이 pytest 전체를 실행합니다. MySQL 8의 기본 인증인 `caching_sha2_password`에는 `cryptography`가 필요하므로 `dev` 의존성에 넣어 두었습니다.
+
+### 느린 테스트 케이스
+
+일부 케이스는 실제 시간 대기와 실제 프로세스 실행을 포함합니다: 예약 작업 타임아웃, MCP 서버 행, 서브프로세스로 웹 서버 기동, bcrypt 해시. 이들은 `@pytest.mark.slow`를 달아 **기본 실행에서 제외**합니다(`addopts = "-m 'not slow'"`). PR 스위트를 빠르게 유지하기 위함입니다. `.github/workflows/nightly.yml`이 하루 한 번 실행합니다.
+
+실제 시계 대기나 프로세스 실행이 필요한 케이스에는 이 마커를 붙이십시오:
+
+```python
+@pytest.mark.slow
+def test_call_timeout_is_told_to_the_model(...) -> None:
+    ...
+```
 
 ### 여러 언어 문서
 

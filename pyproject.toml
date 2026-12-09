@@ -105,3 +105,8 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+# 默认跳过慢用例；nightly 用 `-m slow` 单独跑，或 `-m ""` 全跑。
+addopts = "-m 'not slow'"
+markers = [
+    "slow: 耗时明显高于常规用例（真实超时等待、完整流程冒烟），只在 nightly 跑",
+]

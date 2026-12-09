@@ -205,6 +205,7 @@ def test_overlap_skips_the_second_run(
         assert done["level"] == "info"
 
 
+@pytest.mark.slow
 def test_timeout_notifies_in_chinese(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

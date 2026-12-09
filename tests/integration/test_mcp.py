@@ -132,6 +132,7 @@ def _reply(text: str) -> list[StreamEvent]:
     return [StreamEvent.token(text), StreamEvent.done(Usage())]
 
 
+@pytest.mark.slow
 def test_stdio_tool_is_called_from_chat_and_reconnects(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -195,6 +196,7 @@ def test_stdio_tool_is_called_from_chat_and_reconnects(
         assert results.count("已收到：上海") >= 2
 
 
+@pytest.mark.slow
 def test_unreachable_server_does_not_break_chat(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -272,6 +274,7 @@ def _echo_tool() -> DiscoveredTool:
     )
 
 
+@pytest.mark.slow
 def test_http_tool_is_discovered_and_called(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -328,6 +331,7 @@ def test_http_tool_is_discovered_and_called(
         process.wait(timeout=5)
 
 
+@pytest.mark.slow
 def test_call_timeout_is_told_to_the_model(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

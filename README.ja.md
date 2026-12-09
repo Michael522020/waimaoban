@@ -91,12 +91,26 @@ export WAIMAOBAN_TEST_MYSQL_USER=root
 export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
 # 3. テストと静的チェックを実行
-uv run pytest -q
+uv run pytest -q                      # 高速スイート（slow は既定で除外）
+uv run pytest -m slow -q              # slow のみ、約 80 秒
+uv run pytest -m "" -q                # 全部、約 8 分
 uv run ruff check src tests scripts
 uv run mypy            # strict、指摘ゼロ
 ```
 
 GitHub Actions も同じ手順です。`.github/workflows/ci.yml` が `mysql:8.0` の service コンテナを起動し、`lint` ジョブが ruff と mypy、`test` ジョブが pytest 全件を実行します。MySQL 8 の既定認証 `caching_sha2_password` には `cryptography` が必要なため、`dev` の依存に含めています。
+
+### 遅いテストケース
+
+一部のテストは実時間の待機や実プロセスの起動を伴います：スケジュールタスクのタイムアウト、MCP サーバーのハング、サブプロセスでの Web サーバー起動、bcrypt ハッシュなど。これらは `@pytest.mark.slow` を付け、**既定では実行しません**（`addopts = "-m 'not slow'"`）。PR スイートを速く保つためです。`.github/workflows/nightly.yml` が毎日 1 回実行します。
+
+実時間の待機やプロセス起動を伴うテストには、このマーカーを付けてください：
+
+```python
+@pytest.mark.slow
+def test_call_timeout_is_told_to_the_model(...) -> None:
+    ...
+```
 
 ### 多言語ドキュメント
 
