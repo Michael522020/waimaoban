@@ -272,5 +272,14 @@ class Connection:
         # aiomysql.Connection.close() 是同步方法（关闭 transport），返回 None。
         self._connection.close()
 
+    @property
+    def closed(self) -> bool:
+        """底层连接是否已断开（取消中断、服务端断连等）。
+
+        aiomysql 在读包期间收到 CancelledError 会直接关掉 transport，
+        连接池靠这个属性识别坏连接并重建。
+        """
+        return bool(self._connection.closed)
+
     def __repr__(self) -> str:
         return f"<MySQL Connection {self._connection!r}>"
