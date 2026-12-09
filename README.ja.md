@@ -92,7 +92,7 @@ export WAIMAOBAN_TEST_MYSQL_PASSWORD=your-password
 
 # 3. テストと静的チェックを実行
 uv run pytest -q
-uv run ruff check src tests
+uv run ruff check src tests scripts
 uv run mypy            # strict、指摘ゼロ
 ```
 

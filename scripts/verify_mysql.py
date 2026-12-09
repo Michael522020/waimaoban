@@ -21,9 +21,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 
-async def main() -> int:
+async def _connect(host: str, port: int, user: str, password: str):
+    """建一条裸连接（不经过连接池），用于建库/删库等管理操作。"""
     import aiomysql
 
+    return await aiomysql.connect(
+        host=host, port=port, user=user, password=password, autocommit=True
+    )
+
+
+async def main() -> int:
     host = os.environ.get("WAIMAOBAN_MYSQL_HOST", "127.0.0.1")
     port = int(os.environ.get("WAIMAOBAN_MYSQL_PORT", "3306"))
     user = os.environ.get("WAIMAOBAN_MYSQL_USER", "root")
@@ -36,7 +43,7 @@ async def main() -> int:
 
     # 1) 用裸连接检查服务器信息
     print(f"[1] 连接 {user}@{host}:{port} ...")
-    root = await aiomysql.connect(host=host, port=port, user=user, password=password, autocommit=True)
+    root = await _connect(host, port, user, password)
     try:
         async with root.cursor() as cur:
             await cur.execute("SELECT VERSION()")
@@ -52,7 +59,7 @@ async def main() -> int:
 
     # 2) 建临时库并跑迁移
     print(f"[2] 创建临时库 {db} ...")
-    root = await aiomysql.connect(host=host, port=port, user=user, password=password, autocommit=True)
+    root = await _connect(host, port, user, password)
     try:
         async with root.cursor() as cur:
             await cur.execute(f"CREATE DATABASE `{db}` CHARACTER SET utf8mb4")
@@ -74,7 +81,8 @@ async def main() -> int:
         print("    已应用迁移:", ", ".join(applied))
         async with database.acquire() as connection:
             cur = await connection.execute(
-                "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME",
+                "SELECT TABLE_NAME FROM information_schema.TABLES "
+                "WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME",
                 (db,),
             )
             tables = [str(r[0]) for r in await cur.fetchall()]
@@ -98,7 +106,7 @@ async def main() -> int:
     finally:
         await database.close()
         if not keep:
-            root = await aiomysql.connect(host=host, port=port, user=user, password=password, autocommit=True)
+            root = await _connect(host, port, user, password)
             try:
                 async with root.cursor() as cur:
                     await cur.execute(f"DROP DATABASE `{db}`")
